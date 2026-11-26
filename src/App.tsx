@@ -5,12 +5,9 @@ import {
   AlertTriangle,
   Settings,
   Check,
-  Wifi,
-  WifiOff,
 } from 'lucide-react';
 import { ForecastResponse, LocationItem } from './types/api';
 import {
-  checkBackendHealth,
   fetchForecast,
   getApiBaseUrl,
   setApiBaseUrl,
@@ -43,7 +40,6 @@ export function App() {
   const [forecast, setForecast] = useState<ForecastResponse | null>(null);
   const [isLoading, setIsLoading] = useState<boolean>(true);
   const [error, setError] = useState<string | null>(null);
-  const [backendHealthy, setBackendHealthy] = useState<boolean | null>(null);
 
   // API URL settings modal state
   const [showSettings, setShowSettings] = useState(false);
@@ -54,20 +50,14 @@ export function App() {
     setError(null);
 
     try {
-      const [isOk, data] = await Promise.all([
-        checkBackendHealth(),
-        fetchForecast({
-          latitude: selectedLocation.latitude,
-          longitude: selectedLocation.longitude,
-          day: selectedDay,
-          hour: selectedHour,
-        }),
-      ]);
-      setBackendHealthy(isOk);
+      const data = await fetchForecast({
+        latitude: selectedLocation.latitude,
+        longitude: selectedLocation.longitude,
+        day: selectedDay,
+        hour: selectedHour,
+      });
       setForecast(data);
     } catch (err) {
-      const healthy = await checkBackendHealth();
-      setBackendHealthy(healthy);
       setError(
         err instanceof Error
           ? err.message
@@ -107,48 +97,15 @@ export function App() {
       <header className="sticky top-0 z-30 border-b border-slate-800/80 bg-slate-950/85 backdrop-blur-xl">
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-3.5">
           <div className="flex flex-col md:flex-row md:items-center justify-between gap-4">
-            {/* Brand Logo + Status */}
+            {/* Brand Logo */}
             <div className="flex items-center justify-between">
               <div className="flex items-center gap-3">
                 <div className="w-11 h-11 rounded-2xl bg-gradient-to-br from-sky-400 to-indigo-600 p-2 shadow-lg shadow-sky-500/20 flex items-center justify-center">
                   <Shirt className="w-6 h-6 text-white" />
                 </div>
-                <div>
-                  <div className="flex items-center gap-2">
-                    <h1 className="text-xl font-black tracking-tight text-white">
-                      ¿Qué Me Pongo?
-                    </h1>
-                    <span
-                      title={
-                        backendHealthy
-                          ? `Conectado a ${getApiBaseUrl()}`
-                          : `Sin conexión con ${getApiBaseUrl()}`
-                      }
-                      className={`inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[10px] font-bold border ${
-                        backendHealthy === true
-                          ? 'bg-emerald-500/15 text-emerald-300 border-emerald-500/30'
-                          : backendHealthy === false
-                          ? 'bg-rose-500/15 text-rose-300 border-rose-500/30'
-                          : 'bg-slate-800 text-slate-400 border-slate-700'
-                      }`}
-                    >
-                      {backendHealthy ? (
-                        <>
-                          <Wifi className="w-2.5 h-2.5" />
-                          <span>API Online</span>
-                        </>
-                      ) : (
-                        <>
-                          <WifiOff className="w-2.5 h-2.5" />
-                          <span>API Offline</span>
-                        </>
-                      )}
-                    </span>
-                  </div>
-                  <p className="text-xs text-slate-400">
-                    Asistente inteligente de vestimenta según el pronóstico meteorológico
-                  </p>
-                </div>
+                <h1 className="text-xl font-black tracking-tight text-white">
+                  ¿Qué Me Pongo?
+                </h1>
               </div>
 
               {/* Mobile Settings & Refresh */}

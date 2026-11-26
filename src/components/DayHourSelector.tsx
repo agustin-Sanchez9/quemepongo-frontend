@@ -56,11 +56,11 @@ export const DayHourSelector: React.FC<DayHourSelectorProps> = ({
   }
 
   const quickHours = [
-    { label: 'Ahora (Auto)', value: null },
-    { label: '08:00 Mañana', value: 8 },
-    { label: '13:00 Mediodía', value: 13 },
-    { label: '17:00 Tarde', value: 17 },
-    { label: '21:00 Noche', value: 21 },
+    { label: 'Ahora', value: null },
+    { label: '08:00', value: 8 },
+    { label: '13:00', value: 13 },
+    { label: '17:00', value: 17 },
+    { label: '21:00', value: 21 },
   ];
 
   return (
@@ -71,7 +71,7 @@ export const DayHourSelector: React.FC<DayHourSelectorProps> = ({
           <div className="flex items-center justify-between mb-2.5">
             <span className="text-xs font-semibold uppercase tracking-wider text-slate-400 flex items-center gap-1.5">
               <Calendar className="w-3.5 h-3.5 text-sky-400" />
-              Día del pronóstico (0 a 6)
+              Día del pronóstico
             </span>
             {(selectedDay !== 0 || selectedHour !== null) && (
               <button

@@ -1,10 +1,12 @@
 import { ForecastResponse, LocationItem } from '../types/api';
 
-const DEFAULT_API_URL = import.meta.env.VITE_API_URL || 'http://localhost:3000';
+const DEFAULT_API_URL = (
+  import.meta.env.VITE_API_URL || 'http://localhost:3000'
+).replace(/\/+$/, '');
 
 export function getApiBaseUrl(): string {
   const saved = localStorage.getItem('qmp_api_url');
-  return saved ? saved.replace(/\/+$/, '') : DEFAULT_API_URL;
+  return (saved ? saved : DEFAULT_API_URL).trim().replace(/\/+$/, '');
 }
 
 export function setApiBaseUrl(url: string): void {
