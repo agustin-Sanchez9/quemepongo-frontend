@@ -107,7 +107,7 @@ export const WeatherSummaryPanel: React.FC<WeatherSummaryPanelProps> = ({
         <div className="mt-5 flex items-baseline justify-between gap-4 border-y border-slate-800/80 py-4">
           <div>
             <span className="text-xs uppercase tracking-wider text-slate-400 block mb-0.5">
-              Sensación Térmica (Base de cálculo)
+              Sensación Térmica
             </span>
             <div className="flex items-baseline gap-2">
               <span className="text-5xl font-black tracking-tight text-white">
