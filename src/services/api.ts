@@ -55,6 +55,27 @@ export async function searchLocations(query: string): Promise<LocationItem[]> {
   return res.json();
 }
 
+export async function reverseGeocodeLocation(
+  latitude: number,
+  longitude: number
+): Promise<LocationItem | null> {
+  try {
+    const params = new URLSearchParams({
+      latitude: latitude.toString(),
+      longitude: longitude.toString(),
+    });
+    const res = await fetch(
+      `${getApiBaseUrl()}/locations/reverse?${params.toString()}`
+    );
+    if (!res.ok) return null;
+    const data: LocationItem = await res.json();
+    if (!data?.name) return null;
+    return data;
+  } catch {
+    return null;
+  }
+}
+
 export interface FetchForecastParams {
   latitude: number;
   longitude: number;
