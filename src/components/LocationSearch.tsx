@@ -1,7 +1,7 @@
 import React, { useState, useEffect, useRef } from 'react';
 import { Search, MapPin, Navigation, Loader2, X, Sparkles } from 'lucide-react';
 import { LocationItem } from '../types/api';
-import { reverseGeocodeLocation, searchLocations } from '../services/api';
+import { searchLocations } from '../services/api';
 
 interface LocationSearchProps {
   selectedLocation: LocationItem;
@@ -122,30 +122,15 @@ export const LocationSearch: React.FC<LocationSearchProps> = ({
     setSearchError(null);
 
     navigator.geolocation.getCurrentPosition(
-      async (pos) => {
-        const lat = Number(pos.coords.latitude.toFixed(5));
-        const lon = Number(pos.coords.longitude.toFixed(5));
-
-        const resolved = await reverseGeocodeLocation(lat, lon);
+      (pos) => {
         setIsLocatingGps(false);
-
-        if (resolved && resolved.name) {
-          onSelectLocation({
-            name: resolved.name,
-            admin1: resolved.admin1 || '',
-            country: resolved.country || '',
-            latitude: lat,
-            longitude: lon,
-          });
-        } else {
-          onSelectLocation({
-            name: 'Mi ubicación actual',
-            admin1: `${pos.coords.latitude.toFixed(3)}, ${pos.coords.longitude.toFixed(3)}`,
-            country: 'GPS',
-            latitude: lat,
-            longitude: lon,
-          });
-        }
+        onSelectLocation({
+          name: 'Mi ubicación actual',
+          admin1: `${pos.coords.latitude.toFixed(3)}, ${pos.coords.longitude.toFixed(3)}`,
+          country: 'GPS',
+          latitude: Number(pos.coords.latitude.toFixed(5)),
+          longitude: Number(pos.coords.longitude.toFixed(5)),
+        });
         setIsOpen(false);
       },
       () => {
