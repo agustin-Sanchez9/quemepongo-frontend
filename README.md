@@ -1,17 +1,20 @@
 # ¿Qué Me Pongo? — Frontend (`quemepongo-frontend`)
 
-Aplicación web frontend para **QueMePongo**, un recomendador inteligente de vestimenta basado en el pronóstico meteorológico por ubicación, día y horario. Consume la API REST desarrollada en Go + Fiber (`quemepongo-backend`).
+Aplicación web frontend para **QueMePongo**, un recomendador inteligente de vestimenta basado en el pronóstico meteorológico por ubicación, día y horario. El pronóstico y la búsqueda de ubicaciones se obtienen **directamente desde [Open-Meteo](https://open-meteo.com/) en el navegador**, y la recomendación de vestimenta la calcula la API REST en Go + Fiber (`quemepongo-backend`) mediante `POST /recommendation`.
+
+> Open-Meteo limita las consultas por IP. Al llamarla desde el navegador, cada usuario usa su propio cupo y la app no se ve afectada por la IP compartida del hosting del backend.
 
 ---
 
 ## Características principales
 
-- **Buscador de Ubicaciones con Autocompletado (`GET /locations?q=...`)**:
-  - Búsqueda con *debounce* (mínimo 2 caracteres, tal como valida el backend).
+- **Buscador de Ubicaciones con Autocompletado (Open-Meteo Geocoding API)**:
+  - Búsqueda con *debounce* (mínimo 2 caracteres).
   - Botón **"Usar mi ubicación"** mediante geolocalización GPS del navegador (`navigator.geolocation`).
   - Accesos rápidos a ciudades principales (Buenos Aires, Mar del Plata, Córdoba, Bariloche, Mendoza, Ushuaia).
 - **Selector de Día (`0` a `6`) y Horario (`0` a `23`)**:
   - Permite consultar el clima y el outfit recomendado en el momento actual (modo automático en la zona horaria del destino) o planificar para cualquier día y hora de los próximos 7 días.
+  - El pronóstico de cada ubicación se guarda en memoria 10 minutos, así cambiar de día u hora no vuelve a consultar Open-Meteo (el botón **Actualizar** fuerza una consulta nueva).
 - **Visualización de Prendas Recomendadas con los 13 PNGs (`/pngs`)**:
   - Muestra tarjetas visuales con la prenda exacta recomendada por el backend, su categoría y la justificación climática.
   - Incluye vista de prendas descartadas/no necesarias para ese horario y un catálogo interactivo con las 13 prendas y sus reglas lógicas.
@@ -23,7 +26,7 @@ Aplicación web frontend para **QueMePongo**, un recomendador inteligente de ves
 
 ---
 
-## Mapeo de Iconos (`/pngs`) con el Backend (`GET /forecast`)
+## Mapeo de Iconos (`/pngs`) con el Backend (`POST /recommendation`)
 
 | Campo Backend | Valor | Prenda Recomendada | Archivo PNG |
 | :--- | :---: | :--- | :--- |

@@ -1,4 +1,4 @@
-import { ForecastResponse, LocationItem } from '../types/api';
+import { ForecastResponse, WeatherSummary } from '../types/api';
 
 const DEFAULT_API_URL = (
   import.meta.env.VITE_API_URL || 'http://localhost:3000'
@@ -33,55 +33,24 @@ export async function checkBackendHealth(): Promise<boolean> {
   }
 }
 
-export async function searchLocations(query: string): Promise<LocationItem[]> {
-  const q = query.trim();
-  if (q.length < 2) return [];
-
-  const res = await fetch(
-    `${getApiBaseUrl()}/locations?q=${encodeURIComponent(q)}`
-  );
-
-  if (!res.ok) {
-    let errMsg = 'No se pudieron obtener las ubicaciones';
-    try {
-      const errData = await res.json();
-      if (errData?.error) errMsg = errData.error;
-    } catch {
-      // ignore json parse error
-    }
-    throw new Error(errMsg);
+export async function getRecommendation(
+  weather: WeatherSummary
+): Promise<ForecastResponse> {
+  let res: Response;
+  try {
+    res = await fetch(`${getApiBaseUrl()}/recommendation`, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify(weather),
+    });
+  } catch {
+    throw new Error(
+      `No se pudo conectar con el backend de QueMePongo (${getApiBaseUrl()}).`
+    );
   }
 
-  return res.json();
-}
-
-export interface FetchForecastParams {
-  latitude: number;
-  longitude: number;
-  day?: number;
-  hour?: number | null;
-}
-
-export async function fetchForecast({
-  latitude,
-  longitude,
-  day = 0,
-  hour = null,
-}: FetchForecastParams): Promise<ForecastResponse> {
-  const params = new URLSearchParams({
-    latitude: latitude.toString(),
-    longitude: longitude.toString(),
-    day: day.toString(),
-  });
-
-  if (hour !== null && hour !== undefined) {
-    params.set('hour', hour.toString());
-  }
-
-  const res = await fetch(`${getApiBaseUrl()}/forecast?${params.toString()}`);
-
   if (!res.ok) {
-    let errMsg = 'No se pudo obtener el pronóstico y recomendación';
+    let errMsg = 'No se pudo obtener la recomendación de vestimenta';
     try {
       const errData = await res.json();
       if (errData?.error) errMsg = errData.error;

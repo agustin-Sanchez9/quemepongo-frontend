@@ -1,7 +1,7 @@
 import React, { useState, useEffect, useRef } from 'react';
 import { Search, MapPin, Navigation, Loader2, X, Sparkles } from 'lucide-react';
 import { LocationItem } from '../types/api';
-import { searchLocations } from '../services/api';
+import { searchLocations } from '../services/openMeteo';
 
 interface LocationSearchProps {
   selectedLocation: LocationItem;

@@ -8,10 +8,11 @@ import {
 } from 'lucide-react';
 import { ForecastResponse, LocationItem } from './types/api';
 import {
-  fetchForecast,
   getApiBaseUrl,
+  getRecommendation,
   setApiBaseUrl,
 } from './services/api';
+import { clearForecastCache, fetchHourlyWeather } from './services/openMeteo';
 import { LocationSearch } from './components/LocationSearch';
 import { DayHourSelector } from './components/DayHourSelector';
 import { WeatherSummaryPanel } from './components/WeatherSummaryPanel';
@@ -40,6 +41,7 @@ export function App() {
   const [forecast, setForecast] = useState<ForecastResponse | null>(null);
   const [isLoading, setIsLoading] = useState<boolean>(true);
   const [error, setError] = useState<string | null>(null);
+  const [errorSource, setErrorSource] = useState<'weather' | 'backend'>('backend');
 
   // API URL settings modal state
   const [showSettings, setShowSettings] = useState(false);
@@ -49,18 +51,27 @@ export function App() {
     setIsLoading(true);
     setError(null);
 
+    let source: 'weather' | 'backend' = 'weather';
     try {
-      const data = await fetchForecast({
+      // 1. El clima se pide directo a Open-Meteo desde el navegador.
+      const weather = await fetchHourlyWeather({
         latitude: selectedLocation.latitude,
         longitude: selectedLocation.longitude,
         day: selectedDay,
         hour: selectedHour,
       });
+
+      // 2. El backend solo calcula la recomendación de vestimenta.
+      source = 'backend';
+      const data = await getRecommendation(weather);
       setForecast(data);
     } catch (err) {
+      setErrorSource(source);
       setError(
         err instanceof Error
           ? err.message
+          : source === 'weather'
+          ? 'Error al obtener el pronóstico de Open-Meteo.'
           : 'Error de conexión con el servidor backend.'
       );
     } finally {
@@ -71,6 +82,11 @@ export function App() {
   useEffect(() => {
     loadForecast();
   }, [loadForecast]);
+
+  const handleRefresh = () => {
+    clearForecastCache();
+    loadForecast();
+  };
 
   const handleSelectLocation = (loc: LocationItem) => {
     setSelectedLocation(loc);
@@ -112,7 +128,7 @@ export function App() {
               <div className="flex md:hidden items-center gap-1.5">
                 <button
                   type="button"
-                  onClick={loadForecast}
+                  onClick={handleRefresh}
                   disabled={isLoading}
                   className="p-2 rounded-xl bg-slate-900 border border-slate-800 text-slate-300 hover:text-white cursor-pointer"
                   title="Actualizar pronóstico"
@@ -147,10 +163,10 @@ export function App() {
             <div className="hidden md:flex items-center gap-2 shrink-0">
               <button
                 type="button"
-                onClick={loadForecast}
+                onClick={handleRefresh}
                 disabled={isLoading}
                 className="inline-flex items-center gap-1.5 px-3.5 py-2.5 rounded-xl bg-slate-900 hover:bg-slate-800 border border-slate-800 text-xs font-semibold text-slate-200 transition cursor-pointer disabled:opacity-50"
-                title="Recargar datos del backend"
+                title="Recargar pronóstico y recomendación"
               >
                 <RefreshCw
                   className={`w-3.5 h-3.5 ${isLoading ? 'animate-spin text-sky-400' : ''}`}
@@ -223,21 +239,25 @@ export function App() {
               </div>
               <div>
                 <h3 className="text-base font-bold text-rose-200">
-                  No se pudo conectar con el backend de QueMePongo
+                  {errorSource === 'weather'
+                    ? 'No se pudo obtener el pronóstico del clima'
+                    : 'No se pudo conectar con el backend de QueMePongo'}
                 </h3>
                 <p className="text-xs text-rose-300/90 mt-1">{error}</p>
-                <p className="text-xs text-slate-400 mt-1">
-                  Asegurate de que el servidor Go esté corriendo en{' '}
-                  <code className="text-sky-300 font-mono">{getApiBaseUrl()}</code>{' '}
-                  (<code className="font-mono">go run main.go</code> en{' '}
-                  <code className="font-mono">quemepongo-backend</code>).
-                </p>
+                {errorSource === 'backend' && (
+                  <p className="text-xs text-slate-400 mt-1">
+                    Asegurate de que el servidor Go esté corriendo en{' '}
+                    <code className="text-sky-300 font-mono">{getApiBaseUrl()}</code>{' '}
+                    (<code className="font-mono">go run main.go</code> en{' '}
+                    <code className="font-mono">quemepongo-backend</code>).
+                  </p>
+                )}
               </div>
             </div>
 
             <button
               type="button"
-              onClick={loadForecast}
+              onClick={handleRefresh}
               className="px-4 py-2 rounded-xl bg-rose-500 hover:bg-rose-400 text-slate-950 font-bold text-xs transition cursor-pointer shrink-0"
             >
               Reintentar ahora
